@@ -200,12 +200,13 @@ window.INVITATION = {
     title: "Will You Join Us",
     text: "Your presence would mean the world to us. Please let us know if you can come.",
     deadline: "Please reply by 04 February 2027",
-    method: "whatsapp",
+    method: "googleform",
     whatsappNumber: "94700000000", // country code + number, no + or spaces
     formspreeUrl: "",              // "https://formspree.io/f/xxxxxxx"
     googleForm: {
-      url: "",                     // "https://docs.google.com/forms/d/e/XXXX/formResponse"
-      nameField: "", attendingField: "", guestsField: "", messageField: "" // "entry.123456"
+      url: "https://docs.google.com/forms/d/e/1FAIpQLSd-LoeJX-Zxt-H1esRt7Sgrj_4gOE76rGmPiqLl-oAEja1DEw/formResponse",
+      nameField: "entry.630597609", attendingField: "entry.531563761",
+      guestsField: "entry.703232633", messageField: "entry.1530166092"
     },
     nameLabel: "Full name",
     attendLabel: "Will you attend?",

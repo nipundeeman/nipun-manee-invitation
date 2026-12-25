@@ -19,7 +19,7 @@ To edit later, open `config.js` on GitHub, click the pencil, change the text and
 
 - [ ] Names, parents, date and times in `config.js`
 - [ ] Venue name, address and `mapQuery`
-- [ ] `rsvp.whatsappNumber` and both phone numbers under `footer.contacts` (they are dummy numbers now)
+- [ ] Submit a test RSVP and confirm it appears in the Google Sheet linked to the form
 - [ ] The title, description and `og:image` address at the top of `index.html`. WhatsApp cannot read `config.js`, so its link preview comes from here. Replace `assets/share.jpg` (1200 x 630) with your own picture.
 
 ## A personal link for each guest
