@@ -12,8 +12,8 @@ window.INVITATION = {
 
   /* ---------- The couple ---------- */
   couple: {
-    first:  { name: "Maneesha", relation: "Daughter of", parents: "Mr. & Mrs. Abeysinghe Vidana Pathirana" },
-    second: { name: "Nipun", relation: "Son of",      parents: "Mr. & Mrs. Abeysinghe Pathirana" },
+    first:  { name: "Nipun",    relation: "Son of",      parents: "Mr. & Mrs. Abeysinghe Pathirana" },
+    second: { name: "Maneesha", relation: "Daughter of", parents: "Mr. & Mrs. Abeysinghe Vidana Pathirana" },
     monogram: "N&M"
   },
 
@@ -144,13 +144,13 @@ window.INVITATION = {
   },
 
   /* ---------- Programme ----------
-     icon: "rings", "dinner", "music", "camera", "glass" or "heart" */
+     icon: "rings", "pen", "dinner", "music", "camera", "glass" or "heart" */
   events: {
     title: "The Celebration",
     items: [
-      { time: "4:30 PM", icon: "rings",  title: "Beach Ceremony", place: "The Beach Lawn",  text: "We exchange our vows beside the sea" },
-      { time: "6:00 PM", icon: "glass",  title: "Sunset Drinks",  place: "Ocean Terrace",   text: "Cool drinks and photographs in the golden light" },
-      { time: "7:00 PM", icon: "dinner", title: "Reception",      place: "The Grand Hall",  text: "Dinner, music and dancing" }
+      { time: "9:27 AM", icon: "rings", title: "Poruwa Ceremony", place: "Oceanfront Deck", text: "Join us for the traditional Poruwa ceremony" },
+      { time: "10:23 AM", icon: "pen", title: "Registration", place: "Poolside Terrace", text: "Witness us sign the marriage register" },
+      { time: "12:30 PM", icon: "dinner", title: "Lunch", place: "Crystal Ballroom", text: "Join us for lunch at the hotel" }
     ],
     calendarTitle: "Save the date",
     calendarText: "Add our wedding to your calendar",
@@ -227,8 +227,8 @@ window.INVITATION = {
     label: "Save the date",
     script: "With all our love",
     contacts: [
-      { label: "Call the bride", phone: "+94716180236" },
-      { label: "Call the groom", phone: "+94713858056" }
+      { label: "Call the groom", phone: "+94713858056" },
+      { label: "Call the bride", phone: "+94716180236" }
     ],
     note: ""
   }

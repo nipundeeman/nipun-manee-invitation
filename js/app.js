@@ -24,6 +24,7 @@
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
     rings: '<circle cx="9" cy="13" r="5.500"/><circle cx="15" cy="13" r="5.500"/><path d="M7.500 5h3L9 7.500z"/>',
+    pen: '<path d="m14 5 5 5M4 20l4.500-1 10-10a2.121 2.121 0 0 0-3-3l-10 10L4 20zM13.500 6.500l4 4"/>',
     dinner: '<path d="M7 3v18M4.500 3v5a2.500 2.500 0 0 0 5 0V3M17 21V3c-3 1.500-4 5-4 9h4"/>',
     music: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
