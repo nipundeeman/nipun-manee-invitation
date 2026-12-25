@@ -197,7 +197,7 @@
 
   /* ---------- music ---------- */
   const music = (function () {
-    let ctx, gain, timer, audio, playing = false, step = 0, nextAt = 0;
+    let ctx, gain, timer, audio, fadeTimer, playing = false, step = 0, nextAt = 0;
     const vol = Math.min(1, Math.max(0, C.music.volume == null ? 0.5 : C.music.volume)), btn = $("#sound");
     // Original melody: four soft chords, plucked like a music box.
     const chords = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392]], order = [0, 2, 1, 3, 2, 1, 3, 2];
@@ -238,9 +238,21 @@
     function play() {
       if (!C.music.enabled) return;
       if (C.music.file) {
-        if (!audio) { audio = new Audio(C.music.file); audio.loop = true; audio.volume = vol; }
+        if (!audio) { audio = new Audio(C.music.file); audio.loop = true; }
+        clearInterval(fadeTimer);
+        audio.volume = 0;
+        const fadeStep = vol / 60;
+        fadeTimer = setInterval(() => {
+          audio.volume = Math.min(vol, audio.volume + fadeStep);
+          if (audio.volume >= vol) clearInterval(fadeTimer);
+        }, 50);
         playing = true;
-        audio.play().catch(() => { playing = false; show(); });
+        audio.play().catch((error) => {
+          clearInterval(fadeTimer);
+          audio.volume = 0;
+          playing = false; show();
+          console.error("Unable to play the invitation music.", error);
+        });
       } else {
         try { if (!ctx) build(); } catch (e) { return; }
         ctx.resume(); playing = true; nextAt = ctx.currentTime + 0.1;
@@ -251,6 +263,7 @@
     }
     function stop() {
       playing = false; clearInterval(timer);
+      clearInterval(fadeTimer);
       if (audio) audio.pause();
       if (ctx) ctx.suspend();
       show();

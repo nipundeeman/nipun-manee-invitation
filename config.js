@@ -59,7 +59,7 @@ window.INVITATION = {
   /* ---------- Music ----------
      file: "" plays a soft built-in melody with sea waves.
      Use your own song like this: file: "assets/song.mp3" */
-  music: { enabled: true, file: "", volume: 0.5 },
+  music: { enabled: true, file: "assets/wedding-song.mp3", volume: 0.5 },
 
   /* ---------- Show or hide sections ---------- */
   sections: {
@@ -83,7 +83,7 @@ window.INVITATION = {
   hero: {
     intro: "Together with our families",
     invite: "Invite you to share the joy of our wedding day",
-    image: "assets/hero.webp", // "" shows the drawn couple
+    image: "assets/hero.jpg", // "" shows the drawn couple
     video: "",
 
     // Makes your still hero picture move. Used when image is set and video is "".
