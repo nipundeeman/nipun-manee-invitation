@@ -134,12 +134,11 @@ window.INVITATION = {
     label: "How it began",
     title: "Our Story",
     hint: "Tap the book to open",
-    coverImage: "",
+    coverImage: "assets/story-first-hello.png",
     chapters: [
-      { year: "2020", title: "First Hello",   text: "A rainy evening, a shared umbrella, and a cup of tea that lasted until closing time.", image: "" },
-      { year: "2022", title: "Side by Side",  text: "Train rides through the hills, long drives to the coast, and a home in each other.", image: "" },
-      { year: "2025", title: "She Said Yes",  text: "Barefoot at sunset, one nervous question, and the easiest answer in the world.", image: "" },
-      { year: "2027", title: "Forever Begins", text: "Now we are ready for the best chapter yet, and we want you there.", image: "" }
+      { year: "", title: "Our First Hello", text: "We met, and a beautiful new chapter quietly began.", image: "" },
+      { year: "Since Then", title: "Growing Closer", text: "One conversation and shared moment at a time, we found something special.", image: "" },
+      { year: "February 2027", title: "Our Forever Begins", text: "Our story is still young, but our love is ready for a lifetime. We can't wait to celebrate with you.", image: "" }
     ]
   },
 

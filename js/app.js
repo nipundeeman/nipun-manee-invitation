@@ -67,7 +67,7 @@
   root.lang = (C.wedding.language || "en").slice(0, 2);
 
   /* ---------- sections ---------- */
-  const mono = esc(C.couple.monogram).replace(/&amp;/g, "<i>&amp;</i>");
+  const mono = `<img src="assets/monogram.png" alt="${esc(C.couple.monogram)}">`;
   const HEART = "M150 262C60 196 14 150 14 90 14 44 46 16 84 16 114 16 138 34 150 62 162 34 186 16 216 16 254 16 286 44 286 90 286 150 240 196 150 262Z";
   const person = (p) => `<h1 class="name">${[...p.name].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("")}</h1><p class="rel">${esc(p.relation)}</p><p class="parents">${esc(p.parents)}</p>`;
 
@@ -130,7 +130,7 @@
   const story = () => `<section id="story">${heading(St.label, St.title)}
     <div class="book-wrap rv"><div class="book" id="book">
       <div class="book-back"></div><i class="ribbon"></i>
-      ${St.chapters.map((c, i) => `<article class="leaf" style="z-index:${St.chapters.length - i}"><div class="page">${c.image ? `<img src="${esc(c.image)}" alt="">` : ""}<p class="year">${esc(c.year)}</p><div class="rule small"><i></i></div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><small>${i + 1} / ${St.chapters.length}</small></div></article>`).join("")}
+      ${St.chapters.map((c, i) => `<article class="leaf" style="z-index:${St.chapters.length - i}"><div class="page">${c.image ? `<img src="${esc(c.image)}" alt="">` : ""}${c.year ? `<p class="year">${esc(c.year)}</p>` : ""}<div class="rule small"><i></i></div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><small>${i + 1} / ${St.chapters.length}</small></div></article>`).join("")}
       <button class="leaf cover" type="button" style="z-index:${St.chapters.length + 1}" aria-label="${esc(St.hint)}"><span class="cover-in"><i class="cc c1">${ART.corner()}</i><i class="cc c2">${ART.corner()}</i><i class="cc c3">${ART.corner()}</i><i class="cc c4">${ART.corner()}</i>
         <span class="cover-art">${St.coverImage ? `<img src="${esc(St.coverImage)}" alt="">` : ART.couple()}</span><span class="mono">${mono}</span><span class="label">${esc(St.title)}</span></span></button>
     </div><p class="label hint" id="bookHint">${esc(St.hint)}</p>
