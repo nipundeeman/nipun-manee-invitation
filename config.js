@@ -20,8 +20,8 @@ window.INVITATION = {
   /* ---------- Date and time ----------
      Format: YYYY-MM-DDTHH:MM:SS+05:30   (+05:30 is Sri Lanka time) */
   wedding: {
-    start: "2027-02-18T16:30:00+05:30",
-    end:   "2027-02-18T23:00:00+05:30",
+    start: "2027-02-18T09:00:00+05:30",
+    end:   "2027-02-18T16:30:00+05:30",
     timeZone: "Asia/Colombo",
     language: "en-GB"
   },
