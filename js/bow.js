@@ -125,16 +125,9 @@
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     if (ios) {
-      svgEl.style.transformOrigin = "50% 35%";
-      svgEl.animate([
-        { transform: "rotate(-1deg) scale(1)", opacity: 1 },
-        { transform: "rotate(9deg) scale(.94)", opacity: 1, offset: 0.35 },
-        { transform: "translateY(-12px) rotate(-18deg) scale(.82)", opacity: 0.85, offset: 0.72 },
-        { transform: "translateY(-28px) rotate(-34deg) scale(.72)", opacity: 0 }
-      ], { duration: 1050, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" });
+      svgEl.classList.add("ios-release");
       setTimeout(() => popped(root.getBoundingClientRect().left + root.getBoundingClientRect().width / 2,
         root.getBoundingClientRect().top + root.getBoundingClientRect().height / 2), 800);
-      setTimeout(() => { svgEl.style.visibility = "hidden"; }, 1050);
       bands.forEach((b) => { b.el.style.visibility = "hidden"; });
       return;
     }
