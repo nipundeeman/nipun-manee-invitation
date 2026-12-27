@@ -41,7 +41,7 @@ Put files in `assets/`, then set the path in `config.js`. An empty `""` keeps th
 | Book cover, chapters | `story.coverImage`, `chapters[].image` | 600 px wide |
 | Dress code | `dressCode.image`, `dressCode.video` | 800 x 720 |
 | Venue | `venue.image`, `venue.video` | 1200 x 820 |
-| Envelope seal | `opening.sealImage` | 600 x 600 transparent PNG |
+| Envelope seal (replaces the bow) | `opening.sealImage` | 600 x 600 transparent PNG |
 
 Use MP4 (H.264) for videos. Aim for under 300 KB a photo and 4 MB a video so it opens quickly on mobile data.
 
@@ -67,7 +67,7 @@ GitHub Pages cannot store replies by itself. Choose one `rsvp.method`:
 
 ## Music
 
-With `music.file` empty, the page plays a soft built-in melody with sea waves. To use a song, add an MP3 to `assets/` that you have the right to use. Music starts when the guest touches the shell, because phones block sound before that.
+With `music.file` empty, the page plays a soft built-in melody with sea waves. To use a song, add an MP3 to `assets/` that you have the right to use. Music starts when the guest taps the bow, because phones block sound before that.
 
 ## If the page shows an error
 
