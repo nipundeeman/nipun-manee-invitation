@@ -78,7 +78,7 @@ window.INVITATION = {
     // "classic"  cream envelope, a card slides out
     // Try one without changing this: add ?opening=doors to the address
     style: "fourfold",
-    topText: "The wedding of",      // above your names; "" hides both
+    topText: "",                    // hides the names above the envelope
     hint: "Tap the bow to open",
     bowColor: "",               // "" matches the envelope; or your own, like "#e3171f" for red
     cardText: "You are invited",  // on the card inside the envelope
