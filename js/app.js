@@ -121,7 +121,7 @@
       ${["l", "r", "b", "t"].map((k) => flap(k, "in")).join("")}
       <div class="pf-card">${C.hero.image ? `<img src="${esc(C.hero.image)}" alt="">` : ""}<span class="mono">${mono}</span><span class="label">${esc(O.cardText || "")}</span></div>
       ${["l", "r", "b", "t"].map((k) => flap(k, "out")).join("")}
-      ${["t", "b", "l", "r"].map((k) => `<i class="pf-rib ${k}"></i>`).join("")}${sealBtn("pf-seal")}</div></div>${envText}</div>`;
+      ${tied ? "" : ["t", "b", "l", "r"].map((k) => `<i class="pf-rib ${k}"></i>`).join("")}${sealBtn("pf-seal")}</div></div>${envText}</div>`;
 
   const door = (k) => `<div class="dr dr-${k}"><div class="dr-face"><i class="cc c1">${ART.corner(true)}</i><i class="cc c3">${ART.corner(true)}</i><b></b></div></div>`;
   const doors = () => `<div class="env s-doors" id="env">${door("l")}${door("r")}<p class="mono dr-mono">${mono}</p>${sealBtn("dr-seal")}${envText}</div>`;
