@@ -310,10 +310,10 @@
       // The bow needs time to untie before the envelope moves (same number as --untie in style.css).
       const wait = tied ? 1100 : 0;
       const bands = $$(".pf-rib").map((el) => ({ el, side: el.className.slice(-1) }));
-      if (tied && !calm) BOW.release(this, bands, (x, y) => burst(x, y, 34));
+      if (tied) BOW.release(this, bands, (x, y) => burst(x, y, 34));
       if (!tied) setTimeout(() => burst(b.left + b.width / 2, b.top + b.height / 2, 34), 350);
-      setTimeout(enter, calm ? 100 : opening.enter + wait);
-      setTimeout(() => env.remove(), calm ? 700 : opening.gone + wait);
+      setTimeout(enter, calm ? (tied ? 400 : 100) : opening.enter + wait);
+      setTimeout(() => env.remove(), calm ? (tied ? 1000 : 700) : opening.gone + wait);
     };
   } else enter();
 

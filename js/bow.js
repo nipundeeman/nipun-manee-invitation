@@ -124,10 +124,49 @@
     svgEl.classList.add("untie"); // stops the idle sway
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (ios) {
-      svgEl.classList.add("ios-release");
-      setTimeout(() => popped(root.getBoundingClientRect().left + root.getBoundingClientRect().width / 2,
-        root.getBoundingClientRect().top + root.getBoundingClientRect().height / 2), 800);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (ios || reduced) {
+      const parts = {
+        leftLoop: svgEl.querySelector(".bw-loop.bw-l"),
+        rightLoop: svgEl.querySelector(".bw-loop.bw-r"),
+        leftTail: svgEl.querySelector(".bw-tail.bw-l"),
+        rightTail: svgEl.querySelector(".bw-tail.bw-r"),
+        knot: svgEl.querySelector(".bw-knot")
+      };
+      if (Object.values(parts).some((part) => !part)) {
+        console.error("Bow release artwork is missing an animated part.");
+        return;
+      }
+      const duration = reduced ? 350 : 1000, distance = reduced ? 8 : 25;
+      let start, poppedOnce = false;
+      const frame = (now) => {
+        start = start || now;
+        const p = clamp((now - start) / duration), e = ease(p);
+        const set = (part, transform, opacity) => {
+          part.setAttribute("transform", transform);
+          part.setAttribute("opacity", String(opacity));
+        };
+        set(parts.leftLoop, `translate(${-distance * e} ${10 * e}) rotate(${-36 * e}) scale(${1 - 0.35 * e})`, 1 - e);
+        set(parts.rightLoop, `translate(${distance * e} ${10 * e}) rotate(${36 * e}) scale(${1 - 0.35 * e})`, 1 - e);
+        set(parts.leftTail, `translate(${-0.76 * distance * e} ${30 * e}) rotate(${-28 * e})`, 1 - e);
+        set(parts.rightTail, `translate(${0.76 * distance * e} ${30 * e}) rotate(${28 * e})`, 1 - e);
+        const knotScale = p < 0.4 ? 1 - 0.18 * ease(p / 0.4) :
+          p < 0.72 ? 0.82 + 0.28 * ease((p - 0.4) / 0.32) :
+            1.1 - 0.65 * ease((p - 0.72) / 0.28);
+        set(parts.knot, `rotate(${-4 * e}) scale(${knotScale})`, 1 - e);
+        svgEl.style.opacity = String(1 - e);
+        if (!poppedOnce && p >= 0.78) {
+          poppedOnce = true;
+          const b = root.getBoundingClientRect();
+          popped(b.left + b.width / 2, b.top + b.height / 2);
+        }
+        if (p < 1) requestAnimationFrame(frame);
+        else {
+          svgEl.style.visibility = "hidden";
+          bands.forEach((b) => { b.el.style.visibility = "hidden"; });
+        }
+      };
+      requestAnimationFrame(frame);
       bands.forEach((b) => { b.el.style.visibility = "hidden"; });
       return;
     }

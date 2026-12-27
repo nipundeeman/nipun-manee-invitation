@@ -101,20 +101,7 @@ section, footer { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
 /* The whole bow sways as one layer, which phones can do without redrawing it. */
 .bow { display: block; width: 100%; height: auto; overflow: visible; will-change: transform; transform-origin: 50% 35%; animation: bowSway 4.6s ease-in-out infinite; }
 .bow.untie { animation-play-state: paused; }
-.bow.ios-release .bw-loop,
-.bow.ios-release .bw-tail,
-.bow.ios-release .bw-knot { transform-box: fill-box; }
-.bow.ios-release .bw-loop.bw-l { transform-origin: 100% 80%; animation: bowReleaseLoopL .9s cubic-bezier(.35, 0, .2, 1) both; }
-.bow.ios-release .bw-loop.bw-r { transform-origin: 0 80%; animation: bowReleaseLoopR .9s cubic-bezier(.35, 0, .2, 1) both; }
-.bow.ios-release .bw-tail.bw-l { transform-origin: 82% 10%; animation: bowReleaseTailL 1s .08s cubic-bezier(.35, 0, .2, 1) both; }
-.bow.ios-release .bw-tail.bw-r { transform-origin: 18% 10%; animation: bowReleaseTailR 1s .08s cubic-bezier(.35, 0, .2, 1) both; }
-.bow.ios-release .bw-knot { transform-origin: 50% 50%; animation: bowReleaseKnot .85s cubic-bezier(.35, 0, .2, 1) both; }
 @keyframes bowSway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
-@keyframes bowReleaseLoopL { 45% { transform: translate(-7px, 2px) rotate(-14deg) scale(.94); } 100% { transform: translate(-25px, 10px) rotate(-36deg) scale(.65); opacity: 0; } }
-@keyframes bowReleaseLoopR { 45% { transform: translate(7px, 2px) rotate(14deg) scale(.94); } 100% { transform: translate(25px, 10px) rotate(36deg) scale(.65); opacity: 0; } }
-@keyframes bowReleaseTailL { 45% { transform: translate(-4px, 8px) rotate(-9deg); } 100% { transform: translate(-19px, 30px) rotate(-28deg); opacity: 0; } }
-@keyframes bowReleaseTailR { 45% { transform: translate(4px, 8px) rotate(9deg); } 100% { transform: translate(19px, 30px) rotate(28deg); opacity: 0; } }
-@keyframes bowReleaseKnot { 35% { transform: scale(.82); } 72% { transform: scale(1.1) rotate(-4deg); } 100% { transform: scale(.45); opacity: 0; } }
 .bw-shadow { fill: #5a3a16; opacity: .38; }
 .bw-line { fill: none; stroke: color-mix(in srgb, var(--bow) 38%, #6b3d10); stroke-width: .9px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bw-crease { fill: color-mix(in srgb, var(--bow) 34%, #6b3d10); opacity: .7; } .bw-shine { fill: #fffdf6; opacity: .75; }
