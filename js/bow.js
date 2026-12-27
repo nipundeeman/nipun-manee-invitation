@@ -44,10 +44,18 @@
     probe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--bow)";
     document.documentElement.append(probe);
     const computed = getComputedStyle(probe).backgroundColor;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let base = [223, 190, 120];
+    if (ctx) {
+      ctx.fillStyle = "#dfbe78";
+      ctx.fillStyle = computed;
+      ctx.fillRect(0, 0, 1, 1);
+      base = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    }
     probe.remove();
-    const rgb = (computed.match(/\d+(?:\.\d+)?/g) || []).slice(0, 3).map(Number);
     const mix = (a, b, amount) => Math.round(a + (b - a) * amount);
-    const base = rgb.length === 3 ? rgb : [223, 190, 120];
     const hex = (v) => "#" + v.map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0")).join("");
     const deep = base.map((n) => mix(n, 122, 0.55));
     const light = base.map((n) => mix(n, 255, 0.78));
