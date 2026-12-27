@@ -94,6 +94,10 @@ section, footer { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
 
 /* ---------- satin bow (drawn and untied in js/bow.js) ---------- */
 .env-seal.is-bow { width: 56%; translate: -50% -34.8%; filter: none; }
+.env-seal.pf-seal.is-bow { width: 82%; translate: -50% -50%; }
+@media (max-width: 480px) {
+  .env-seal.pf-seal.is-bow { width: 72%; }
+}
 /* The whole bow sways as one layer, which phones can do without redrawing it. */
 .bow { display: block; width: 100%; height: auto; overflow: visible; will-change: transform; transform-origin: 50% 35%; animation: bowSway 4.6s ease-in-out infinite; }
 .bow.untie { animation-play-state: paused; }
@@ -152,7 +156,7 @@ section, footer { max-width: 720px; margin: 0 auto; padding: 64px 24px; }
 .pf-rib { --rw: calc(var(--w) * .088); --c: var(--bow); --lo: color-mix(in srgb, var(--c) 68%, #7a4514); --hi: color-mix(in srgb, var(--c) 45%, #fffaf0); z-index: 7; background: linear-gradient(var(--dir), var(--lo), var(--c) 16%, var(--hi) 38%, var(--c) 60%, var(--c) 82%, var(--lo)); }
 .pf-rib.t, .pf-rib.b { --dir: 90deg; left: calc(50% - var(--rw) / 2); width: var(--rw); height: 50.4%; box-shadow: 3px 1px 6px #5a3a1655; } .pf-rib.t { top: -.4%; transform-origin: 50% 0; } .pf-rib.b { bottom: -.4%; transform-origin: 50% 100%; }
 .pf-rib.l, .pf-rib.r { --dir: 180deg; top: calc(50% - var(--rw) / 2); height: var(--rw); width: 50.4%; box-shadow: 0 3px 6px #5a3a1655; } .pf-rib.l { left: -.4%; transform-origin: 0 50%; } .pf-rib.r { right: -.4%; transform-origin: 100% 50%; }
-.env-seal.pf-seal { top: 50%; width: 42%; z-index: 8; } .env-seal.pf-seal.is-bow { width: 82%; }
+.env-seal.pf-seal { top: 58%; width: 42%; z-index: 8; } .env-seal.pf-seal.is-bow { width: 82%; }
 .s-petal .env-text { top: calc(49% + var(--h) / 2 + 26px); }
 .env.s-petal.go { animation: envOut 1s calc(3.6s + var(--untie)) ease-in both; }
 .s-petal.go .env-stage { animation: settlePf 1.2s calc(.9s + var(--untie)) ease-in-out both; }
