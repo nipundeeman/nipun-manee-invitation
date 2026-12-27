@@ -122,67 +122,20 @@
     const svgEl = root.querySelector(".bow");
     if (!svgEl) return;
     svgEl.classList.add("untie"); // stops the idle sway
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (ios || reduced) {
-      const parts = {
-        leftLoop: svgEl.querySelector(".bw-loop.bw-l"),
-        rightLoop: svgEl.querySelector(".bw-loop.bw-r"),
-        leftTail: svgEl.querySelector(".bw-tail.bw-l"),
-        rightTail: svgEl.querySelector(".bw-tail.bw-r"),
-        knot: svgEl.querySelector(".bw-knot")
-      };
-      if (Object.values(parts).some((part) => !part)) {
-        console.error("Bow release artwork is missing an animated part.");
-        return;
-      }
-      const duration = reduced ? 420 : 1100;
-      const loopDistance = reduced ? 24 : 64, tailDistance = reduced ? 32 : 78;
-      const loopRotation = reduced ? 28 : 72, tailDrop = reduced ? 40 : 105;
-      const tailRotation = reduced ? 22 : 48;
-      let start, poppedOnce = false;
-      const frame = (now) => {
-        start = start || now;
-        const p = clamp((now - start) / duration), e = ease(p);
-        const loops = ease(clamp(p / 0.82)), tails = ease(clamp((p - 0.08) / 0.76));
-        const looseOpacity = 1 - ease(clamp((p - 0.82) / 0.18));
-        const set = (part, transform, opacity) => {
-          part.setAttribute("transform", transform);
-          part.setAttribute("opacity", String(opacity));
-        };
-        set(parts.leftLoop, `translate(${-loopDistance * loops} ${8 * loops}) rotate(${-loopRotation * loops}) scale(${1 - 0.18 * loops})`, looseOpacity);
-        set(parts.rightLoop, `translate(${loopDistance * loops} ${8 * loops}) rotate(${loopRotation * loops}) scale(${1 - 0.18 * loops})`, looseOpacity);
-        set(parts.leftTail, `translate(${-tailDistance * tails} ${tailDrop * tails}) rotate(${-tailRotation * tails})`, looseOpacity);
-        set(parts.rightTail, `translate(${tailDistance * tails} ${tailDrop * tails}) rotate(${tailRotation * tails})`, looseOpacity);
-        const knotScale = p < 0.25 ? 1 + 0.22 * ease(p / 0.25) :
-          p < 0.55 ? 1.22 - 0.12 * ease((p - 0.25) / 0.3) :
-            1.1 - 0.7 * ease((p - 0.55) / 0.4);
-        set(parts.knot, `rotate(${-8 * e}) scale(${knotScale})`, 1 - ease(clamp((p - 0.65) / 0.25)));
-        svgEl.style.opacity = String(1 - ease(clamp((p - 0.92) / 0.08)));
-        if (!poppedOnce && p >= 0.65) {
-          poppedOnce = true;
-          const b = root.getBoundingClientRect();
-          popped(b.left + b.width / 2, b.top + b.height / 2);
-        }
-        if (p < 1) requestAnimationFrame(frame);
-        else {
-          svgEl.style.visibility = "hidden";
-          bands.forEach((b) => { b.el.style.visibility = "hidden"; });
-        }
-      };
-      requestAnimationFrame(frame);
-      bands.forEach((b) => { b.el.style.visibility = "hidden"; });
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    // Reduced motion (or no canvas): the bow is simply taken off.
+    if (!ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      [svgEl, ...bands.map((b) => b.el)].forEach((el) => { el.style.visibility = "hidden"; });
       return;
     }
+    // Measured from the envelope layer, not the window: in iPhone Safari the two differ while the toolbars show.
+    const env = root.closest(".env"), area = env.getBoundingClientRect();
     const box = root.getBoundingClientRect(), U = box.width / 660, KX = box.left + 330 * U, KY = box.top + 202 * U;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), VW = innerWidth, VH = innerHeight;
-    const cv = document.createElement("canvas");
-    cv.className = "bow-fx"; cv.width = VW * dpr; cv.height = VH * dpr;
-    const ctx = cv.getContext("2d"), tones = satin(root), rim = tones[0];
-    if (!ctx) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.className = "bow-fx"; cv.width = Math.round(area.width * dpr); cv.height = Math.round(area.height * dpr);
+    const tones = satin(root), rim = tones[0];
     bands = bands.map((b) => { const r = b.el.getBoundingClientRect(); return { el: b.el, side: b.side, l: (r.left - KX) / U, r: (r.right - KX) / U, t: (r.top - KY) / U, b: (r.bottom - KY) / U }; });
-    root.closest(".env").append(cv);
+    env.append(cv);
     bands.forEach((b) => { b.el.style.animation = "none"; });
 
     // Draws a sheet: P(i, j) gives a corner, light(u, w) its brightness from 0 to 1.
@@ -334,7 +287,7 @@
       const t = (now - from) / 1000, sweep = t - PULL;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.setTransform(dpr * U, 0, 0, dpr * U, KX * dpr, KY * dpr);
+      ctx.setTransform(dpr * U, 0, 0, dpr * U, (KX - area.left) * dpr, (KY - area.top) * dpr);
       const show = clamp(t / 0.12);
       ctx.globalAlpha = 1;
       cv.style.opacity = sweep > SWEEP - 0.3 ? clamp((SWEEP - sweep) / 0.3) : show;
