@@ -40,7 +40,25 @@
   const mirror = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${-x} ${y}`);
 
   function html() {
-    const stops = (list) => list.map(([o, c]) => `<stop offset="${o}" class="bw-${c}"/>`).join("");
+    const probe = document.createElement("i");
+    probe.style.cssText = "position:absolute;visibility:hidden;background-color:var(--bow)";
+    document.documentElement.append(probe);
+    const computed = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const rgb = (computed.match(/\d+(?:\.\d+)?/g) || []).slice(0, 3).map(Number);
+    const mix = (a, b, amount) => Math.round(a + (b - a) * amount);
+    const base = rgb.length === 3 ? rgb : [223, 190, 120];
+    const hex = (v) => "#" + v.map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0")).join("");
+    const deep = base.map((n) => mix(n, 122, 0.55));
+    const light = base.map((n) => mix(n, 255, 0.78));
+    const palette = {
+      c0: "#fffdf6",
+      c1: hex(light),
+      c2: hex(base),
+      c3: hex(deep),
+      c4: hex(deep.map((n) => mix(n, 122, 0.18)))
+    };
+    const stops = (list) => list.map(([o, c]) => `<stop offset="${o}" stop-color="${palette[c] || c}"/>`).join("");
     const side = (part, s, k) => {
       const S = SIDE[part], id = `bwClip-${part}-${k}`; // must differ from the gradient ids below: Safari drops the fill when they match
       const path = (d, cls) => `<path class="${cls}" d="${s < 0 ? mirror(d) : d}"/>`;
@@ -96,6 +114,22 @@
     const svgEl = root.querySelector(".bow");
     if (!svgEl) return;
     svgEl.classList.add("untie"); // stops the idle sway
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) {
+      svgEl.style.transformOrigin = "50% 35%";
+      svgEl.animate([
+        { transform: "rotate(-1deg) scale(1)", opacity: 1 },
+        { transform: "rotate(9deg) scale(.94)", opacity: 1, offset: 0.35 },
+        { transform: "translateY(-12px) rotate(-18deg) scale(.82)", opacity: 0.85, offset: 0.72 },
+        { transform: "translateY(-28px) rotate(-34deg) scale(.72)", opacity: 0 }
+      ], { duration: 1050, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" });
+      setTimeout(() => popped(root.getBoundingClientRect().left + root.getBoundingClientRect().width / 2,
+        root.getBoundingClientRect().top + root.getBoundingClientRect().height / 2), 800);
+      setTimeout(() => { svgEl.style.visibility = "hidden"; }, 1050);
+      bands.forEach((b) => { b.el.style.visibility = "hidden"; });
+      return;
+    }
     const box = root.getBoundingClientRect(), U = box.width / 660, KX = box.left + 330 * U, KY = box.top + 202 * U;
     const dpr = Math.min(2, window.devicePixelRatio || 1), VW = innerWidth, VH = innerHeight;
     const cv = document.createElement("canvas");
