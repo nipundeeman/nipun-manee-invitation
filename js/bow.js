@@ -137,25 +137,30 @@
         console.error("Bow release artwork is missing an animated part.");
         return;
       }
-      const duration = reduced ? 350 : 1000, distance = reduced ? 8 : 25;
+      const duration = reduced ? 420 : 1100;
+      const loopDistance = reduced ? 24 : 64, tailDistance = reduced ? 32 : 78;
+      const loopRotation = reduced ? 28 : 72, tailDrop = reduced ? 40 : 105;
+      const tailRotation = reduced ? 22 : 48;
       let start, poppedOnce = false;
       const frame = (now) => {
         start = start || now;
         const p = clamp((now - start) / duration), e = ease(p);
+        const loops = ease(clamp(p / 0.82)), tails = ease(clamp((p - 0.08) / 0.76));
+        const looseOpacity = 1 - ease(clamp((p - 0.82) / 0.18));
         const set = (part, transform, opacity) => {
           part.setAttribute("transform", transform);
           part.setAttribute("opacity", String(opacity));
         };
-        set(parts.leftLoop, `translate(${-distance * e} ${10 * e}) rotate(${-36 * e}) scale(${1 - 0.35 * e})`, 1 - e);
-        set(parts.rightLoop, `translate(${distance * e} ${10 * e}) rotate(${36 * e}) scale(${1 - 0.35 * e})`, 1 - e);
-        set(parts.leftTail, `translate(${-0.76 * distance * e} ${30 * e}) rotate(${-28 * e})`, 1 - e);
-        set(parts.rightTail, `translate(${0.76 * distance * e} ${30 * e}) rotate(${28 * e})`, 1 - e);
-        const knotScale = p < 0.4 ? 1 - 0.18 * ease(p / 0.4) :
-          p < 0.72 ? 0.82 + 0.28 * ease((p - 0.4) / 0.32) :
-            1.1 - 0.65 * ease((p - 0.72) / 0.28);
-        set(parts.knot, `rotate(${-4 * e}) scale(${knotScale})`, 1 - e);
-        svgEl.style.opacity = String(1 - e);
-        if (!poppedOnce && p >= 0.78) {
+        set(parts.leftLoop, `translate(${-loopDistance * loops} ${8 * loops}) rotate(${-loopRotation * loops}) scale(${1 - 0.18 * loops})`, looseOpacity);
+        set(parts.rightLoop, `translate(${loopDistance * loops} ${8 * loops}) rotate(${loopRotation * loops}) scale(${1 - 0.18 * loops})`, looseOpacity);
+        set(parts.leftTail, `translate(${-tailDistance * tails} ${tailDrop * tails}) rotate(${-tailRotation * tails})`, looseOpacity);
+        set(parts.rightTail, `translate(${tailDistance * tails} ${tailDrop * tails}) rotate(${tailRotation * tails})`, looseOpacity);
+        const knotScale = p < 0.25 ? 1 + 0.22 * ease(p / 0.25) :
+          p < 0.55 ? 1.22 - 0.12 * ease((p - 0.25) / 0.3) :
+            1.1 - 0.7 * ease((p - 0.55) / 0.4);
+        set(parts.knot, `rotate(${-8 * e}) scale(${knotScale})`, 1 - ease(clamp((p - 0.65) / 0.25)));
+        svgEl.style.opacity = String(1 - ease(clamp((p - 0.92) / 0.08)));
+        if (!poppedOnce && p >= 0.65) {
           poppedOnce = true;
           const b = root.getBoundingClientRect();
           popped(b.left + b.width / 2, b.top + b.height / 2);
