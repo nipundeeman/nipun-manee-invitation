@@ -69,17 +69,29 @@
   /* ---------- sections ---------- */
   const mono = `<img src="assets/monogram.png" alt="${esc(C.couple.monogram)}">`;
   const HEART = "M150 262C60 196 14 150 14 90 14 44 46 16 84 16 114 16 138 34 150 62 162 34 186 16 216 16 254 16 286 44 286 90 286 150 240 196 150 262Z";
-  const person = (p) => `<h1 class="name">${[...p.name].map((ch, i) => `<span style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("")}</h1><p class="rel">${esc(p.relation)}</p><p class="parents">${esc(p.parents)}</p>`;
+  // Names use the lettering pictures from config.js, or the script font when there is none.
+  const written = (text, image) => (image ? `<img class="lettering" src="${esc(image)}" alt="${esc(text)}">` : `<span>${esc(text)}</span>`);
+  const person = (p) => `<h1 class="name">${written(p.name, p.nameImage)}</h1><p class="rel">${esc(p.relation)}</p><p class="parents">${esc(p.parents)}</p>`;
 
   const O = C.opening;
-  const sealArt = O.sealImage ? `<img src="${esc(O.sealImage)}" alt="">` : ART.shell();
-  const sealBtn = (cls) => `<button class="env-seal ${cls}" type="button" aria-label="${esc(O.hint)}"><span>${sealArt}</span></button>`;
-  const envText = `<div class="env-text"><p class="dear">${esc(C.guest.greeting)} ${esc(guestName)}</p><p class="label">${esc(O.hint)}</p></div>`;
+  if (O.bowColor) root.style.setProperty("--bow", O.bowColor);
+  const tied = !O.sealImage; // tied with the satin bow, or closed with your own seal picture
+  const sealArt = tied ? BOW.html() : `<img src="${esc(O.sealImage)}" alt="">`;
+  const sealBtn = (cls) => `<button class="env-seal ${tied ? "is-bow" : "is-seal"} ${cls}" type="button" aria-label="${esc(O.hint)}"><span>${sealArt}</span></button>`;
+  const envText = `<div class="env-text"><p class="dear">${esc(C.guest.greeting)} ${esc(guestName)}</p><div class="rule small"><i></i></div><p class="label">${esc(O.hint)}</p></div>`;
+
+  const petalsHtml = (n) => Array.from({ length: n }, (_, i) => {
+    const r = Math.random, d = 11 + r() * 12;
+    return `<i class="${i % 4 ? "" : "pearl"}" style="left:${r() * 100}%;--s:${7 + r() * 8}px;--d:${d}s;--w:${-r() * d}s;--x:${r() * 80 - 40}px"></i>`;
+  }).join("");
+  // Everything around the envelope: soft light, frame, flowers, falling petals and your names.
+  const scenery = () => `<div class="env-scene" aria-hidden="true"><i class="env-glow"></i><i class="env-frame"></i>${["tl", "br"].map((k) => `<div class="env-flowers ${k}">${ART.garland()}</div>`).join("")}<div class="petals">${calm ? "" : petalsHtml(14)}</div></div>
+    ${O.topText ? `<div class="env-names"><p class="label">${esc(O.topText)}</p><p class="script">${written(names, C.couple.namesImage)}</p></div>` : ""}`;
 
   // Three opening designs. enter = when the page starts, gone = when the opening is removed.
-  const classic = () => `<div class="env s-classic" id="env"><div class="env-stage"><div class="env-idle">
+  const classic = () => `<div class="env s-classic" id="env">${scenery()}<div class="env-stage"><div class="env-idle">
       <div class="env-back"></div>
-      <div class="env-liner"><i>${ART.shell()}</i></div>
+      <div class="env-liner"></div>
       <div class="env-card">${C.hero.image ? `<img src="${esc(C.hero.image)}" alt="">` : ""}<div><span class="mono">${mono}</span><div class="rule small"><i></i></div><span class="label">${esc(O.cardText || "")}</span></div></div>
       <svg class="env-front" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
         <defs>${["L", "R"].map((k) => `<linearGradient id="envS${k}" x1="${k === "L" ? 0 : 1}" x2="${k === "L" ? 1 : 0}"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#7a532a" stop-opacity=".2"/></linearGradient>`).join("")}
@@ -89,21 +101,29 @@
       ${sealBtn("")}
     </div></div>${envText}</div>`;
 
-  const FLAPS = { l: ["M0 0V100L96 54Q100 50 96 46Z", 33, 50], r: ["M100 0V100L4 54Q0 50 4 46Z", 67, 50], b: ["M0 100H100L54 4Q50 0 46 4Z", 50, 67], t: ["M0 0H100L54 96Q50 100 46 96Z", 50, 33] };
-  const flap = (k, side) => {
-    const [d, x, y] = FLAPS[k], inset = (s) => `transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})"`;
-    return `<svg class="pf-flap pf-${k} ${side}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="${d}"/>${side === "in" ? `<path d="${d}" fill="url(#pfDots)" ${inset(0.84)}/>` : `<path d="${d}" fill="url(#pfS${k})"/>`}<path class="gold" d="${d}" ${inset(0.985)}/><path class="gold thin" d="${d}" ${inset(0.84)}/></svg>`;
+  // One flap shape, turned to each side. Sizes match the 100 x 130 envelope, so patterns are not stretched.
+  const FLAP = "M0 0C.08 .3 .3 .74 .44 .95Q.5 1.02 .56 .95C.7 .74 .92 .3 1 0Z";
+  const FLAPS = {
+    t: [100, 67.6, (u, v) => [u, v]], b: [100, 67.6, (u, v) => [u, 1 - v]],
+    l: [52, 130, (u, v) => [v, u]], r: [52, 130, (u, v) => [1 - v, u]]
   };
-  const petal = () => `<div class="env s-petal" id="env"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-      <pattern id="pfDots" width="10" height="8" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2" r=".55" fill="#c9a660"/><circle cx="7.5" cy="6" r=".55" fill="#c9a660"/></pattern>
+  const flap = (k, side) => {
+    const [w, h, turn] = FLAPS[k], d = FLAP.replace(/([\d.]+) ([\d.]+)/g, (_, u, v) => { const [x, y] = turn(+u, +v); return `${(x * w).toFixed(2)} ${(y * h).toFixed(2)}`; });
+    const [cx, cy] = turn(0.5, 0.36), x = cx * w, y = cy * h, inset = (s) => `transform="translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})"`;
+    return `<svg class="pf-flap pf-${k} ${side}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="${d}"/><path d="${d}" fill="url(#${side === "in" ? "pfLining" : "pfEmboss"})" ${inset(side === "in" ? 0.88 : 1)}/>${side === "in" ? "" : `<path d="${d}" fill="url(#pfS${k})"/>`}<path class="gold" d="${d}" ${inset(0.99)}/><path class="gold thin" d="${d}" ${inset(0.88)}/></svg>`;
+  };
+  // Small leaf sprigs: pressed into the paper outside, gold on the lining.
+  const sprig = (cls) => ["translate(4 7.500)", "translate(11 15.500) rotate(180 0 -3)"].map((t) => `<g class="${cls}" transform="${t}"><path class="st" d="M0 0V-6"/><path d="M0-6.200C-1.100-7.300-.7-8.400 0-9 .7-8.400 1.100-7.300 0-6.200ZM0-1C-.4-2.700-1.700-3.300-2.800-3.200-2.500-1.900-1.400-1 0-1ZM0-1C.4-2.700 1.700-3.300 2.800-3.200 2.500-1.900 1.400-1 0-1ZM0-3.300C-.3-4.700-1.300-5.300-2.200-5.300-2-4.100-1.100-3.400 0-3.300ZM0-3.300C.3-4.700 1.300-5.300 2.200-5.300 2-4.100 1.100-3.400 0-3.300Z"/></g>`).join("");
+  const petal = () => `<div class="env s-petal" id="env">${scenery()}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <pattern id="pfEmboss" width="15" height="19" patternUnits="userSpaceOnUse"><g transform="translate(.25 .3)">${sprig("em-lo")}</g>${sprig("em-hi")}</pattern><pattern id="pfLining" width="11.250" height="14.250" patternUnits="userSpaceOnUse"><g transform="scale(.75)">${sprig("em-gold")}</g></pattern>
       ${[["l", 0, 0, 1, 0], ["r", 1, 0, 0, 0], ["t", 0, 0, 0, 1], ["b", 0, 1, 0, 0]].map(([k, a, b, c, d]) => `<linearGradient id="pfS${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"><stop stop-color="#8a6233" stop-opacity="${k === "t" ? 0.02 : 0.2}"/><stop offset="1" stop-color="#fff" stop-opacity="${k === "t" ? 0.45 : 0.25}"/></linearGradient>`).join("")}</defs></svg>
     <div class="env-stage pf-stage"><div class="env-idle"><div class="pf-base"></div>
       ${["l", "r", "b", "t"].map((k) => flap(k, "in")).join("")}
       <div class="pf-card">${C.hero.image ? `<img src="${esc(C.hero.image)}" alt="">` : ""}<span class="mono">${mono}</span><span class="label">${esc(O.cardText || "")}</span></div>
       ${["l", "r", "b", "t"].map((k) => flap(k, "out")).join("")}
-      <i class="pf-rib v"></i><i class="pf-rib h"></i>${sealBtn("pf-seal")}</div></div>${envText}</div>`;
+      ${["t", "b", "l", "r"].map((k) => `<i class="pf-rib ${k}"></i>`).join("")}${sealBtn("pf-seal")}</div></div>${envText}</div>`;
 
-  const door = (k) => `<div class="dr dr-${k}"><div class="dr-face"><i class="cc c1">${ART.corner()}</i><i class="cc c3">${ART.corner()}</i><b></b></div></div>`;
+  const door = (k) => `<div class="dr dr-${k}"><div class="dr-face"><i class="cc c1">${ART.corner(true)}</i><i class="cc c3">${ART.corner(true)}</i><b></b></div></div>`;
   const doors = () => `<div class="env s-doors" id="env">${door("l")}${door("r")}<p class="mono dr-mono">${mono}</p>${sealBtn("dr-seal")}${envText}</div>`;
 
   const OPENINGS = { fourfold: { html: petal, enter: 4050, gone: 4800 }, doors: { html: doors, enter: 1100, gone: 3300 }, classic: { html: classic, enter: 4100, gone: 5200 } };
@@ -113,7 +133,7 @@
   const live = C.hero.image && !C.hero.video && !calm && C.hero.motion && C.hero.motion.enabled !== false;
   const hero = `<section class="hero ${custom ? "has-photo" : ""}" id="hero">
     <div class="corner c-l">${ART.corner()}</div><div class="corner c-r">${ART.corner()}</div>
-    <div class="hero-text"><p class="label teal">${esc(C.hero.intro)}</p>${person(C.couple.first)}<p class="amp">&amp;</p>${person(C.couple.second)}<p class="label teal invite">${esc(C.hero.invite)}</p></div>
+    <div class="hero-text"><p class="label teal">${esc(C.hero.intro)}</p>${person(C.couple.first)}<p class="amp">${written("&", C.couple.andImage)}</p>${person(C.couple.second)}<p class="label teal invite">${esc(C.hero.invite)}</p></div>
     <div class="hero-art ${custom ? "is-photo" : ""}">${live ? `<div class="live ${A.photoSlowZoom === false ? "" : "kenburns"}"><img src="${esc(C.hero.image)}" alt="${esc(names)}"></div>` : media(C.hero, ART.hero, names)}</div>
     ${on("countdown") ? `<div class="count" id="count" role="timer">${["days", "hours", "minutes", "seconds"].map((k) => `<div><b data-k="${k}">00</b><span>${esc(C.countdown[k])}</span></div>`).join("")}</div>` : ""}
   </section>`;
@@ -165,7 +185,7 @@
     <div class="thanks" id="thanks" role="status" hidden></div></section>`;
 
   const F = C.footer;
-  const footer = `<footer class="rv"><p class="label">${esc(F.label)}</p><p class="bigdate">${dateParts.day} . ${dateParts.month} . ${dateParts.year}</p><p class="script">${esc(F.script)}</p><p class="mono">${mono}</p><p class="caps">${esc(names)}</p>
+  const footer = `<footer class="rv"><p class="label">${esc(F.label)}</p><p class="bigdate">${dateParts.day} . ${dateParts.month} . ${dateParts.year}</p><p class="script">${esc(F.script)}</p><p class="mono">${mono}</p><p class="script names">${written(names, C.couple.namesImage)}</p>
     <div class="calls">${(F.contacts || []).map((c) => `<a class="btn ghost" href="tel:${esc(c.phone.replace(/[^+\d]/g, ""))}">${esc(c.label)}</a>`).join("")}</div>${F.note ? `<p class="body">${esc(F.note)}</p>` : ""}</footer>`;
 
   const parts = [["scratchDate", scratch], ["story", story], ["events", events], ["dressCode", dress], ["gallery", gallery], ["venue", venue], ["rsvp", rsvp]];
@@ -178,10 +198,7 @@
   /* ---------- petals ---------- */
   if (!calm) {
     const n = Math.min(60, Math.max(0, +A.floatingPetals || 0));
-    $(".petals").innerHTML = Array.from({ length: n }, (_, i) => {
-      const r = Math.random, d = 11 + r() * 12;
-      return `<i class="${i % 4 ? "" : "pearl"}" style="left:${r() * 100}%;--s:${7 + r() * 8}px;--d:${d}s;--w:${-r() * d}s;--x:${r() * 80 - 40}px"></i>`;
-    }).join("");
+    $(".petals").innerHTML = petalsHtml(n);
   }
 
   /* ---------- reveal on scroll; pause artwork that is off screen ---------- */
@@ -290,9 +307,13 @@
       music.play();
       env.classList.add("go");
       const b = this.getBoundingClientRect();
-      setTimeout(() => burst(b.left + b.width / 2, b.top + b.height / 2, 34), 350);
-      setTimeout(enter, calm ? 100 : opening.enter);
-      setTimeout(() => env.remove(), calm ? 700 : opening.gone);
+      // The bow needs time to untie before the envelope moves (same number as --untie in style.css).
+      const wait = tied ? 1100 : 0;
+      const bands = $$(".pf-rib").map((el) => ({ el, side: el.className.slice(-1) }));
+      if (tied && !calm) BOW.release(this, bands, (x, y) => burst(x, y, 34));
+      if (!tied) setTimeout(() => burst(b.left + b.width / 2, b.top + b.height / 2, 34), 350);
+      setTimeout(enter, calm ? 100 : opening.enter + wait);
+      setTimeout(() => env.remove(), calm ? 700 : opening.gone + wait);
     };
   } else enter();
 

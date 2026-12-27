@@ -11,9 +11,13 @@
 window.INVITATION = {
 
   /* ---------- The couple ---------- */
+  // nameImage, andImage and namesImage hold the lettering from your printed card.
+  // If you change a name, set them to "" and the script font is used instead.
   couple: {
-    first:  { name: "Nipun",    relation: "Son of",      parents: "Mr. & Mrs. Abeysinghe Pathirana" },
-    second: { name: "Maneesha", relation: "Daughter of", parents: "Mr. & Mrs. Abeysinghe Vidana Pathirana" },
+    first:  { name: "Nipun",    nameImage: "assets/name-nipun.png", relation: "Son of",      parents: "Mr. & Mrs. Abeysinghe Pathirana" },
+    second: { name: "Maneesha", nameImage: "assets/name-maneesha.png", relation: "Daughter of", parents: "Mr. & Mrs. Abeysinghe Vidana Pathirana" },
+    andImage: "assets/name-amp.png",
+    namesImage: "assets/names-full.png",
     monogram: "N&M"
   },
 
@@ -69,14 +73,16 @@ window.INVITATION = {
 
   /* ---------- Opening envelope ---------- */
   opening: {
-    // "fourfold" cream envelope, four flaps unfold around your picture
+    // "fourfold" ribbon-tied envelope, four flaps unfold around your picture
     // "doors"    ribbon-tied card, two doors swing open onto the page
     // "classic"  cream envelope, a card slides out
     // Try one without changing this: add ?opening=doors to the address
     style: "fourfold",
-    hint: "Touch the shell to open",
+    topText: "The wedding of",      // above your names; "" hides both
+    hint: "Tap the bow to open",
+    bowColor: "",               // "" matches the envelope; or your own, like "#e3171f" for red
     cardText: "You are invited",  // on the card inside the envelope
-    sealImage: ""              // your own seal picture (transparent PNG)
+    sealImage: ""              // your own seal picture instead of the bow (transparent PNG)
   },
 
   /* ---------- First screen ---------- */

@@ -243,7 +243,7 @@
   }
 
   /* ---------- gold coral corner; mirrored in CSS ---------- */
-  function corner() {
+  function corner(plain) {
     const r = rng(9);
     let d = "", dots = "";
     const all = [[40, 30, 0.05, 34], [34, 40, 1.52, 34], [44, 44, 0.78, 24], [100, 20, 0.02, 25], [20, 104, 1.55, 25]];
@@ -256,11 +256,32 @@
       grow(x2, y2, a - 0.35 - r() * 0.3, len * 0.72, w * 0.72);
     }
     return svg(200, 200, `<g fill="none" stroke="url(#gGold)" stroke-linecap="round">${d}</g><g fill="#d9b771">${dots}</g>
-      <g transform="translate(4 2) rotate(-45 34 34) scale(.17)">${shellBody()}</g>${use("star", 112, 30, 26, 20)}${use("star", 28, 116, 24, -14)}
+      ${plain ? "" : `<g transform="translate(4 2) rotate(-45 34 34) scale(.17)">${shellBody()}</g>`}${use("star", 112, 30, 26, 20)}${use("star", 28, 116, 24, -14)}
       <circle cx="82" cy="24" r="5" fill="url(#gPearl)"/><circle cx="22" cy="84" r="5" fill="url(#gPearl)"/><circle cx="74" cy="74" r="4" fill="url(#gPearl)"/>`, "art-corner");
   }
 
   /* ---------- dress code rail ---------- */
+  /* ---------- flowers in the corner of the opening page ---------- */
+  function garland() {
+    const r = rng(23);
+    let stems = "", leaves = "", berries = "";
+    // Long sprigs that fan out of the corner, with a pair of leaves at each step.
+    [[0.04, 250], [0.3, 205], [0.62, 165], [0.95, 165], [1.27, 205], [1.53, 250]].forEach(([a, len], j) => {
+      const bend = (j < 3 ? 1 : -1) * 0.16, at = (t) => [26 + len * t * Math.cos(a + bend * t), 26 + len * t * Math.sin(a + bend * t)];
+      const [mx, my] = at(0.5), [ex, ey] = at(1), deg = (a * 180) / Math.PI + 90;
+      stems += `<path d="M26 26Q${f(mx)} ${f(my)} ${f(ex)} ${f(ey)}"/>`;
+      for (let t = 0.34; t < 1; t += 0.11) {
+        const [x, y] = at(t), size = 40 * (1.12 - t * 0.6);
+        leaves += use(r() > 0.45 ? "leaf" : "leafD", x, y, size, deg - 48 - r() * 14) + use(r() > 0.45 ? "leaf" : "leafD", x, y, size, deg + 48 + r() * 14);
+      }
+      leaves += use("leaf", ex, ey, 20, deg);
+      const [bx, by] = at(0.78);
+      [[7, -5], [-6, 6], [3, 10]].forEach(([dx, dy]) => (berries += `<circle class="berry" cx="${f(bx + dx)}" cy="${f(by + dy)}" r="${f(3.4 + r() * 1.6)}"/>`));
+    });
+    const roses = [[126, 26, 50, "roseW"], [28, 128, 52, "roseP"], [104, 78, 44, "roseP"], [74, 112, 42, "roseW"], [166, 34, 32, "roseP"], [36, 172, 32, "roseW"], [78, 36, 62, "roseP"], [34, 80, 60, "roseW"], [66, 70, 74, "roseW"], [22, 24, 70, "roseP"]];
+    return svg(300, 300, `<g fill="none" stroke="#8fa67f" stroke-width="1.6">${stems}</g>${leaves}${berries}${roses.map(([x, y, s, id]) => use(id, x, y, s, r() * 360)).join("")}`, "art-garland");
+  }
+
   function attire() {
     return svg(360, 320, `<ellipse cx="180" cy="300" rx="150" ry="9" fill="#a87f50" opacity=".16"/>
       <g stroke="url(#gWood)" stroke-width="6" stroke-linecap="round" fill="none"><path d="M62 40V298M298 40V298M44 300L62 284 80 300M280 300L298 284 316 300"/></g><path d="M48 40H312" stroke="#c89f63" stroke-width="7" stroke-linecap="round"/>
@@ -311,7 +332,7 @@
   };
 
   window.ART = {
-    defs, shell, hero, corner, attire, venue, scenes,
+    defs, shell, hero, corner, garland, attire, venue, scenes,
     couple: () => svg(290, 420, `<g transform="translate(14 0)">${couple()}</g>`, "art-couple")
   };
 })();
